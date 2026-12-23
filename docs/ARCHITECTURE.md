@@ -1,0 +1,18 @@
+# Arquitetura
+
+## V0.1.0
+
+CLI → preflight do ZIP → inventário validado → staging privado → leitura limitada/CRC → validação de imagens → manifesto → publicação atômica.
+
+O acervo original deve ser somente leitura no futuro container. O trabalho utiliza diretórios fora do acervo original. Não há comunicação com Komga ou APIs externas.
+
+## Roadmap
+
+- V0.2.0: adaptadores de detecção e OCR; comparar motores usando recall e CER.
+- V0.3.0: tradução contextual e glossários.
+- V0.4.0: máscaras, limpeza simples e inpainting opcional.
+- V0.5.0: diagramação.
+- V0.6.0: pipeline e exportação CBZ.
+- V0.7.0–V1.0.0: interface, editor, lote e integração.
+
+Reutilizar motores após avaliação e licenciamento de código, pesos e fontes. CPU como opção obrigatória. Não presumir hardware dedicado.

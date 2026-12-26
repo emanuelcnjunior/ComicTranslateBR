@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 2026-12-25
+
+- OCR híbrido: PSM 3/11 e recortes locais com contraste, complemento conservador e proveniência.
+- Avaliação de cobertura e CER contra referência anotada.
+- Adaptadores opcionais experimentais para PaddleOCR e RT-DETR ONNX, sem download automático.
+- Diagnóstico com detecções, origem, confiança e limites de recortes.
+- 20 novos testes (71 no total); 21/21 áreas de referência com token acima do limiar em amostra privada.
+
 ## 0.2.0 — 2026-12-25
 
 - Adaptador local Tesseract e seleção de páginas de CBZ.

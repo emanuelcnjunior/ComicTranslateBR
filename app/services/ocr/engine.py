@@ -24,6 +24,9 @@ class Word:
     text: str
     box: Box
     confidence: float
+    source: str = "tesseract"
+    granularity: str = "word"
+    polygon: tuple[tuple[int,int], ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -214,6 +217,6 @@ def regions_from_lines(image: Image.Image, lines: list[Line], low_confidence: fl
             "confidence": round(confidence, 2), "low_confidence": any(w.confidence < low_confidence for w in words),
             "review_required": True, "background_candidate": candidate,
             "lines": [{"text": l.text, "box": list(l.box), "words": [
-                {"text": w.text, "box": list(w.box), "confidence": round(w.confidence,2)} for w in l.words]} for l in group],
+                {"text": w.text, "box": list(w.box), "confidence": round(w.confidence,2), "source": w.source, "granularity": w.granularity, "polygon": w.polygon} for w in l.words]} for l in group],
         })
     return result

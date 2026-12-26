@@ -1,6 +1,6 @@
 # ComicTranslate BR
 
-**V0.2.0 — Detecção de regiões e OCR local.** Projeto de estudo para tradução local de quadrinhos EN → PT-BR. Importa CBZ e gera texto, coordenadas e diagnóstico visual; **não traduz ainda**.
+**V0.2.1 — OCR híbrido e avaliação de qualidade.** Projeto de estudo para tradução local de quadrinhos EN → PT-BR. Importa CBZ e gera texto, coordenadas e diagnóstico visual; **não traduz ainda**.
 
 ## Requisitos
 
@@ -66,9 +66,9 @@ O manifesto registra o nome original de cada imagem, índice, dimensão, SHA-256
 | Razão de compressão | 1.000:1 |
 | Pixels por imagem | 40 milhões |
 
-Todos ajustáveis por flags explícitas (veja `--help`); reduzir conforme capacidade do servidor. Não usa extractall; nomes de saída são gerados. Rejeita travessia, nomes absolutos, colisões Unicode/Windows, symlinks e entradas especiais, criptografia, arquivos com CRC inválido e imagens corrompidas. Diretório temporário é publicado atomicamente sem substituir o destino. Limites reduzem risco, não substituem isolamento para arquivos hostis. ZIP64, multidisco e ZIP autoextraível não são suportados. Formatos aceitos: JPEG, PNG e WebP estáticos. V0.2.0 não interpreta PDFs, CBR ou XML, não traduz, não exporta CBZ traduzido e não integra com Komga.
+Todos ajustáveis por flags explícitas (veja `--help`); reduzir conforme capacidade do servidor. Não usa extractall; nomes de saída são gerados. Rejeita travessia, nomes absolutos, colisões Unicode/Windows, symlinks e entradas especiais, criptografia, arquivos com CRC inválido e imagens corrompidas. Diretório temporário é publicado atomicamente sem substituir o destino. Limites reduzem risco, não substituem isolamento para arquivos hostis. ZIP64, multidisco e ZIP autoextraível não são suportados. Formatos aceitos: JPEG, PNG e WebP estáticos. V0.2.1 não interpreta PDFs, CBR ou XML, não traduz, não exporta CBZ traduzido e não integra com Komga.
 
-## OCR e diagnóstico (V0.2.0)
+## OCR e diagnóstico
 
 ```bash
 tesseract --list-langs
@@ -90,6 +90,25 @@ Verde = todas as palavras da região acima/iguais ao limiar; laranja = ao menos 
 
 Ver [avaliação OCR](docs/OCR_EVALUATION.md) para métricas e limitações. Não publique diagnósticos de quadrinhos privados.
 
+## OCR aprimorado (V0.2.1)
+
+O modo padrão permanece Tesseract PSM 3 para compatibilidade. Recomendamos avaliar o novo modo híbrido, que combina PSM 3, PSM 11 e seis recortes sobrepostos (PSM 3 com contraste), preserva observações do primeiro passe e adiciona apenas linhas geometricamente distintas com evidência textual. Não é correção automática de palavras.
+
+```bash
+/opt/comictranslate/venv/bin/python -m app ocr "/media/pool/books/arquivo.cbz" \
+  --engine hybrid --pages 2-3 --output /opt/comictranslate/diagnostics/teste-v021
+```
+
+Use `--no-tiles` se o custo das passagens extras for alto; `--timeout` é por invocação do Tesseract, não tempo total. O relatório inclui origem dos tokens e contagem de complementos. Os diagnósticos ainda exigem revisão.
+
+Para medir cobertura e CER contra suas próprias anotações:
+
+```bash
+/opt/comictranslate/venv/bin/python -m app evaluate /opt/comictranslate/diagnostics/teste-v021 referencia.json
+```
+
+Veja [OCR avançado e modelos opcionais](docs/OCR_ADVANCED.md) para o formato da referência, resultados reais e instruções de instalação do RT-DETR e PaddleOCR. As integrações externas estão em fase experimental: lógica e decodificação testadas por fixtures, inferência ainda não validada.
+
 ## Desenvolvimento
 
 ```bash
@@ -100,4 +119,4 @@ python -m pytest -q
 
 A CI está preparada para Linux e Windows, Python 3.11 e 3.12. Testes usam imagens geradas em memória, sem dados do acervo. Nenhum quadrinho, diálogo de quadrinho, chave ou arquivo pessoal deve ser versionado. Licença final do projeto a definir pelo proprietário; a ausência de LICENSE não concede licença de redistribuição.
 
-Próximo marco: fortalecer o detector/OCR na V0.2.x antes de tradução automática na V0.3.0.
+Próximo marco: validação real dos modelos opcionais e qualidade de OCR em amostra diversificada antes da V0.3.0.

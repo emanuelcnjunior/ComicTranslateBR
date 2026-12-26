@@ -38,11 +38,14 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
 
 
-def diagnostic(image, regions, path):
+def diagnostic(image, regions, path, detections=()):
     canvas = image.convert("RGB").copy()
     d = ImageDraw.Draw(canvas)
     width = max(2, round(image.width / 550))
     font = ImageFont.load_default(size=max(13, round(image.width/85)))
+    for detection in detections:
+        x,y,X,Y=detection["box"]
+        d.rectangle((x,y,X-1,Y-1),outline="#12d5d5" if detection["kind"]=="bubble" else "#f8ec40",width=width)
     for region in regions:
         x,y,X,Y = region["box"]
         bg = region["background_candidate"]
@@ -77,12 +80,21 @@ def run_ocr(source: Path, output: Path, page_spec: str, engine: OCREngine,
             selected = select_pages(page_spec, manifest["page_count"])
             report = {"schema_version": 1, "engine": engine.name,
                       "settings": {"language": getattr(engine,"language",None), "psm": getattr(engine,"psm",None),
-                                   "low_confidence_threshold": low_confidence},
+                                   "low_confidence_threshold": low_confidence, "tiled": getattr(engine,"tiled",None)},
                       "source": manifest["source"], "source_page_count": manifest["page_count"],
                       "selected_pages": selected, "pages": [],
                       "coordinate_system": "source pixels; [x1,y1,x2,y2], right/bottom exclusive",
                       "reading_order": "approximate top-to-bottom; manual review required",
                       "candidate_type": "heuristic; not verified segmentation"}
+            if hasattr(engine,"model_info"):
+                report["settings"]["models"]=engine.model_info
+            if hasattr(engine,"detector"):
+                report["settings"]["base_engine"]=engine.base.name
+                report["settings"]["detector_model_sha256"]=getattr(engine.detector,"model_sha256",None)
+                report["settings"]["detector_threshold"]=getattr(engine.detector,"threshold",None)
+                report["settings"]["max_detector_crops"]=engine.max_crops
+                if hasattr(engine.base,"model_info"):
+                    report["settings"]["models"]=engine.base.model_info
             for idx in selected:
                 page = manifest["pages"][idx-1]
                 start = time.monotonic()
@@ -92,13 +104,17 @@ def run_ocr(source: Path, output: Path, page_spec: str, engine: OCREngine,
                 regions = regions_from_lines(image, lines, low_confidence)
                 overlay = f"{idx:04d}_diagnostic.png"
                 filename = f"{idx:04d}_ocr.json"
-                diagnostic(image, regions, stage / overlay)
+                detections=getattr(engine,"last_detections",[])
+                passes=getattr(engine,"last_passes",{})
+                diagnostic(image, regions, stage / overlay,detections)
                 doc = {"index": idx, "original_path": page["original_path"], "source_sha256": page["sha256"],
                        "width": image.width, "height": image.height, "regions": regions,
-                       "diagnostic": overlay, "review_required": True}
+                       "diagnostic": overlay, "review_required": True, "detections": detections, "passes": passes}
                 write_json(stage / filename, doc)
                 report["pages"].append({"index":idx, "json":filename, "diagnostic":overlay,
-                    "region_count":len(regions), "word_count":sum(len(l.words) for l in lines),
+                    "region_count":len(regions), "word_count":sum(w.granularity=="word" for l in lines for w in l.words),
+                    "line_segment_count":sum(w.granularity=="line" for l in lines for w in l.words),
+                    "pass_counts":passes, "detector_count":len(detections),
                     "low_confidence_count":sum(r["low_confidence"] for r in regions),
                     "balloon_candidates":sum(r["background_candidate"] is not None and r["background_candidate"]["kind"]=="balloon_candidate" for r in regions),
                     "caption_candidates":sum(r["background_candidate"] is not None and r["background_candidate"]["kind"]=="caption_candidate" for r in regions),

@@ -6,9 +6,13 @@ CLI → preflight do ZIP → inventário validado → staging privado → leitur
 
 O acervo original deve ser somente leitura no futuro container. O trabalho utiliza diretórios fora do acervo original. Não há comunicação com Komga ou APIs externas.
 
+## V0.2.0
+
+CBZ → extração validada temporária → seleção de páginas → adaptador OCR (protocolo OCREngine) → agrupamento de linhas → candidatos de fundo uniforme → relatório JSON e cópia diagnóstica. Fallback seguro: região sem candidato permanece não classificada. Nenhuma edição do quadrinho original; etapas futuras devem usar revisão de regiões antes de limpeza e tradução.
+
 ## Roadmap
 
-- V0.2.0: adaptadores de detecção e OCR; comparar motores usando recall e CER.
+- V0.2.x: avaliar/integrar detector dedicado e OCR alternativo; comparar motores usando recall e CER.
 - V0.3.0: tradução contextual e glossários.
 - V0.4.0: máscaras, limpeza simples e inpainting opcional.
 - V0.5.0: diagramação.

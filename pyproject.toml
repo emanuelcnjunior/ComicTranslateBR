@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "comictranslate-br"
-version = "0.1.0"
-description = "Importação e extração segura de quadrinhos CBZ"
+version = "0.2.0"
+description = "Extração segura e OCR local de quadrinhos CBZ"
 requires-python = ">=3.11"
 dependencies = ["Pillow>=11,<14"]
 
